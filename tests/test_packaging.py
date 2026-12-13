@@ -233,16 +233,18 @@ def test_icon_png_for_linux():
 
 
 def _fake_tarball_folder(folder: Path) -> None:
-    """The layout of the tar.gz with copies of ``sleep`` instead of the real program.
+    """The layout of the tar.gz with copies of ``bash`` instead of the real program.
 
     Real binaries, not scripts: the scripts detect a running program by /proc/<pid>/exe, which for a
-    script would point at the shell.
+    script would point at the shell. A copied ``sleep`` can be a multicall coreutils binary
+    that dispatches by its filename and rejects the renamed executable. Bash is already required
+    by the installer tests and can run its builtins under either application filename.
     """
     app = folder / "ifc-converter"
     (app / "_internal").mkdir(parents=True)
     (app / "_internal" / "THIRD-PARTY-NOTICES.txt").write_text("notices\n")
     for name in ("ifc-converter", "ifc-convert"):
-        shutil.copy(shutil.which("sleep"), app / name)
+        shutil.copy(shutil.which("bash"), app / name)
         (app / name).chmod(0o755)
     for name in build.LINUX_FILES:
         shutil.copy(LINUX_FILES / name, folder / name)
@@ -277,21 +279,27 @@ def test_linux_install_update_and_uninstall_in_a_fake_home(tmp_path):
     assert "Fertig." in output
     smoke_test_linux.check_installation(home, prefix)
     link = home / ".local" / "bin" / "ifc-convert"
-    assert subprocess.run([str(link), "0"], capture_output=True, text=True).returncode == 0
+    assert subprocess.run([str(link), "--noprofile", "--norc", "-c", "exit 0"],
+                          capture_output=True, text=True).returncode == 0
     # An update replaces the folder; a stray file from the old installation is gone afterwards.
     (prefix / "stale.txt").write_text("old")
     _script(folder, "install.sh", home)
     smoke_test_linux.check_installation(home, prefix)
     assert not (prefix / "stale.txt").exists()
     # Both scripts refuse while something runs from the installed folder.
-    running = subprocess.Popen([str(prefix / "ifc-convert"), "30"], stdout=subprocess.DEVNULL)
-    try:
-        assert "läuft noch" in _script(folder, "install.sh", home, expect=1)
-        assert "läuft noch" in _script(prefix, "uninstall.sh", home, expect=1)
-        assert (prefix / "ifc-convert").is_file()
-    finally:
-        running.kill()
-        running.wait(30)
+    # Keep the real installed binary alive with a Bash builtin, not a child sleep process.
+    with subprocess.Popen([str(prefix / "ifc-convert"), "--noprofile", "--norc", "-c", "read -r -t 30"],
+                          stdin=subprocess.PIPE, stdout=subprocess.DEVNULL) as running:
+        try:
+            assert running.poll() is None
+            assert Path(f"/proc/{running.pid}/exe").resolve() == (prefix / "ifc-convert").resolve()
+            assert "läuft noch" in _script(folder, "install.sh", home, expect=1)
+            assert "läuft noch" in _script(prefix, "uninstall.sh", home, expect=1)
+            assert (prefix / "ifc-convert").is_file()
+            assert running.poll() is None
+        finally:
+            running.kill()
+            running.wait(30)
     (home / ".config" / "ifc-converter").mkdir(parents=True)
     (home / ".local" / "state" / "ifc-converter").mkdir(parents=True)
     output = _script(prefix, "uninstall.sh", home)
