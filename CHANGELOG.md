@@ -2,6 +2,10 @@
 
 Der Abschnitt der jeweils neuesten Version wird als Text des GitHub-Releases verwendet.
 
+## 0.9.9 – unveröffentlicht
+
+- **3dm-Export bricht bei unvollständigen Eigenschafts-Zuordnungen nicht mehr ab:** Manche Exporter schreiben `IfcRelDefinesByProperties` ohne die Bauteile, denen die Eigenschaften gehören (`RelatedObjects` = `$`), obwohl das Feld Pflicht ist. Der 3dm-Export brach dann gleich nach „Geometrie berechnen“ mit `TypeError: object of type 'NoneType' has no len()` ab, mit Polyflächen wie mit Netzen; die Vorschau war nicht betroffen, weil sie keine Eigenschaften liest. Solche Zuordnungen werden jetzt übergangen, ebenso solche ohne Eigenschaftssatz und Öffnungen ohne Öffnungselement; alles andere kommt wie bisher an.
+
 ## 0.9.8 – 2026-10-23
 
 - **Übersprungene Bauteile erneut versuchen:** Rechtsklick auf eine Datei → „Übersprungene Bauteile erneut versuchen (… für diese Datei gemerkt)“ vergisst die für diese Datei gemerkten Bauteile (alle Kern-Strategien); bei der nächsten Umwandlung werden sie wieder versucht. Der gemerkte Kern der Hüllen-Vorberechnung bleibt. Anlass: ein Fenster des 1,5-GB-Modells, das 0.9.3 noch beim Einzelrechnen mit dem hybriden Kern in Quarantäne setzte, fehlt seither in jeder Umwandlung, obwohl es mit OpenCASCADE vermutlich geht.

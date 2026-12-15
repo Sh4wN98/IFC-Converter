@@ -921,3 +921,25 @@ def test_workers_restart_after_a_crash(monkeypatch):
     # Each failed pool is started anew (2 workers) and checked with a single worker that turns out
     # broken as well, so the elements are built here; after MAX_POOL_RESTARTS no pool is started.
     assert started.count(2) == rhino.MAX_POOL_RESTARTS + 1
+
+
+@pytest.mark.parametrize("geometry", ["brep", "mesh"])
+def test_property_relationships_with_missing_attributes_are_skipped(storey_ifc, geometry):
+    """Some exporters leave the required RelatedObjects or RelatingPropertyDefinition of an
+    IfcRelDefinesByProperties empty ($). The export keeps going and ignores those relationships."""
+    import ifcopenshell
+    import ifcopenshell.guid
+
+    model = ifcopenshell.open(str(storey_ifc))
+    wall = model.by_type("IfcWall")[0]
+    orphan = model.createIfcPropertySet(ifcopenshell.guid.new(), None, "Pset_Orphan", None, [
+        model.createIfcPropertySingleValue("Note", None, model.createIfcLabel("x"), None),
+    ])
+    model.createIfcRelDefinesByProperties(ifcopenshell.guid.new(), None, None, None, None, orphan)
+    model.createIfcRelDefinesByProperties(ifcopenshell.guid.new(), None, None, None, [wall], None)
+    model.write(str(storey_ifc))
+
+    rhino_file = _read(convert(storey_ifc, fmt="3dm", geometry=geometry).output)
+    walls = [o for o in rhino_file.Objects if o.Attributes.GetUserString("IfcClass") == "IfcWall"]
+    assert len(walls) == 1
+    assert walls[0].Attributes.GetUserString("Pset_WallCommon.Reference") == "AW-01"
