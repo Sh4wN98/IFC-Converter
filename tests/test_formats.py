@@ -57,7 +57,8 @@ def test_elements_are_named_by_their_globalid_and_obj_vertices_are_not_welded(wa
     assert guid in [node.get("name") for node in json.loads(data[20:20 + length])["nodes"]]
     convert(wall_ifc, tmp_path / "wall.obj", "obj", threads=2)
     text = (tmp_path / "wall.obj").read_text()
-    assert re.search(rf"^[go] {re.escape(guid)}\b", text, re.MULTILINE)
+    # Up to the end of the line: \b would fail for GlobalIds that end in "$".
+    assert re.search(rf"^[go] {re.escape(guid)}$", text, re.MULTILINE)
     # A box with 6 faces: 4 corners per face, nothing shared (with "s 1" and no normals, welded
     # vertices would be shaded smooth by importers that honour smoothing groups).
     assert len(re.findall(r"^v ", text, re.MULTILINE)) == 24
