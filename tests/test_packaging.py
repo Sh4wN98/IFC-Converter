@@ -233,16 +233,19 @@ def test_icon_png_for_linux():
 
 
 def _fake_tarball_folder(folder: Path) -> None:
-    """The layout of the tar.gz with copies of ``sleep`` instead of the real program.
+    """The layout of the tar.gz with ``sleep`` instead of the real program.
 
-    Real binaries, not scripts: the scripts detect a running program by /proc/<pid>/exe, which for a
-    script would point at the shell.
+    The started process must be a real binary in the folder, not a script: the scripts detect a running
+    program by /proc/<pid>/exe, which for a script would point at the shell. So the start scripts
+    replace themselves (exec) with a copy of sleep in _internal; on systems where sleep is a
+    multi-call binary (uutils coreutils, Ubuntu 26.04) a copy named ifc-convert would not run.
     """
     app = folder / "ifc-converter"
     (app / "_internal").mkdir(parents=True)
     (app / "_internal" / "THIRD-PARTY-NOTICES.txt").write_text("notices\n")
+    shutil.copy(shutil.which("sleep"), app / "_internal" / "sleep")
     for name in ("ifc-converter", "ifc-convert"):
-        shutil.copy(shutil.which("sleep"), app / name)
+        (app / name).write_text('#!/bin/sh\nexec "$(dirname "$(readlink -f "$0")")/_internal/sleep" "$@"\n')
         (app / name).chmod(0o755)
     for name in build.LINUX_FILES:
         shutil.copy(LINUX_FILES / name, folder / name)

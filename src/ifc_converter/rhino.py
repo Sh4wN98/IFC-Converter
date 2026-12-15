@@ -1503,7 +1503,8 @@ class _PropertySets:
         self._shared: dict[int, dict] = {}
         for relationship in model.by_type("IfcRelDefinesByProperties"):
             for definition in _definitions(relationship):
-                self._uses[definition.id()] = self._uses.get(definition.id(), 0) + len(relationship.RelatedObjects)
+                # RelatedObjects is required, but some exporters leave it empty ($).
+                self._uses[definition.id()] = self._uses.get(definition.id(), 0) + len(relationship.RelatedObjects or ())
 
     def of(self, element: ifcopenshell.entity_instance, si: bool = False) -> tuple[dict, dict]:
         """``get_psets(element, psets_only=True)`` and ``get_psets(element, qtos_only=True)``.
@@ -1599,6 +1600,8 @@ class _PropertySets:
 
 def _definitions(relationship: ifcopenshell.entity_instance) -> tuple:
     definition = relationship.RelatingPropertyDefinition
+    if definition is None:  # required, but left empty ($) by some exporters
+        return ()
     # IfcPropertySetDefinitionSet is a defined type wrapping a list of property set definitions.
     return definition.wrappedValue if definition.is_a("IfcPropertySetDefinitionSet") else (definition,)
 
