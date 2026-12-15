@@ -2,9 +2,11 @@
 
 Der Abschnitt der jeweils neuesten Version wird als Text des GitHub-Releases verwendet.
 
-## 0.9.9 – unveröffentlicht
+## 0.9.9 – 2026-12-15
 
 - **3dm-Export bricht bei unvollständigen Eigenschafts-Zuordnungen nicht mehr ab:** Manche Exporter schreiben `IfcRelDefinesByProperties` ohne die Bauteile, denen die Eigenschaften gehören (`RelatedObjects` = `$`), obwohl das Feld Pflicht ist. Der 3dm-Export brach dann gleich nach „Geometrie berechnen“ mit `TypeError: object of type 'NoneType' has no len()` ab, mit Polyflächen wie mit Netzen; die Vorschau war nicht betroffen, weil sie keine Eigenschaften liest. Solche Zuordnungen werden jetzt übergangen, ebenso solche ohne Eigenschaftssatz und Öffnungen ohne Öffnungselement; alles andere kommt wie bisher an.
+- **Fortschritt für aufrufende Programme:** Mit der Umgebungsvariable `IFC_CONVERTER_PROGRESS=lines` meldet `ifc-convert` den Fortschritt zeilenweise auf stdout (`@status`, `@percent`, `@phase`), auch wenn die Ausgabe umgeleitet ist, etwa für das Rhino-Plugin.
+- **Installer und Programminfo** nennen als Herausgeber nur noch „Jonas“.
 
 ## 0.9.8 – 2026-10-23
 
