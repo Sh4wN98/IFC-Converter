@@ -242,8 +242,8 @@ class AddResult:
 
 
 def decimal_mark() -> str:
-    """The decimal separator of the user interface language: a comma in every language but English."""
-    return "." if i18n.language() == "en" else ","
+    """The decimal separator of the user interface language."""
+    return "." if i18n.language() in ("en", "zh-TW") else ","
 
 
 def format_size(size: int) -> str:

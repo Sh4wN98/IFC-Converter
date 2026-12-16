@@ -31,6 +31,7 @@ LANGUAGES = {
     "nl": "Nederlands",
     "pl": "Polski",
     "tr": "Türkçe",
+    "zh-TW": "繁體中文",
 }
 DEFAULT_LANGUAGE = "en"
 ENV = "IFC_CONVERTER_LANG"
@@ -41,7 +42,10 @@ _texts: dict[str, str] = {}
 
 def normalize(code: str | None) -> str:
     """"de-DE", "de_AT.UTF-8" or "DE" -> "de"; unknown or empty -> the default (English)."""
-    code = (code or "").strip().replace("_", "-").split(".")[0].split("-")[0].lower()
+    code = (code or "").strip().replace("_", "-").split(".")[0].lower()
+    if code in ("zh-tw", "zh-hant", "zh-hant-tw"):
+        return "zh-TW"
+    code = code.split("-")[0]
     return code if code in LANGUAGES else DEFAULT_LANGUAGE
 
 
@@ -56,7 +60,7 @@ def set_language(code: str | None) -> str:
     global _language, _texts
     _language = normalize(code)
     _texts = {} if _language == DEFAULT_LANGUAGE else dict(importlib.import_module(
-        f"ifc_converter.languages.{_language}").TEXTS)
+        f"ifc_converter.languages.{_language.lower().replace('-', '_')}").TEXTS)
     os.environ[ENV] = _language
     return _language
 

@@ -5,4 +5,4 @@ same placeholders. English itself has no module. The modules are imported here b
 PyInstaller packs them (i18n loads them by their code).
 """
 
-from ifc_converter.languages import de, es, fr, it, nl, pl, pt, tr  # noqa: F401
+from ifc_converter.languages import de, es, fr, it, nl, pl, pt, tr, zh_tw  # noqa: F401

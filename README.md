@@ -161,7 +161,7 @@ With the default kernel “Accurate” conversions take 1.2–2× as long on the
 
 ## Language
 
-The window, dialogs, status lines, tooltips and log messages are available in English (default), German, French, Spanish, Italian, Portuguese, Dutch, Polish and Turkish: Tools → Language, then restart. Without a saved setting – and for the command line – the environment variable `IFC_CONVERTER_LANG` (`de`, `fr`, …) counts; `ifc-convert` also takes `--lang`. Layer names, user text and the output files themselves are not translated; the German texts are the originals.
+The window, dialogs, status lines, tooltips and log messages are available in English (default), German, French, Spanish, Italian, Portuguese, Dutch, Polish, Turkish and Traditional Chinese (Taiwan): Tools → Language, then restart. Without a saved setting – and for the command line – the environment variable `IFC_CONVERTER_LANG` (`de`, `fr`, …) counts; `ifc-convert` also takes `--lang`. Layer names, user text and the output files themselves are not translated; the German texts are the originals.
 
 ## Log file, privacy and feedback
 
@@ -199,7 +199,7 @@ ifc-convert *.ifc -d output/               # several files into one folder
 | `-j, --threads N` | geometry threads (default: automatic, about half the cores together with the helper processes; `ifc-convert --help` shows the number for this PC) |
 | `--normal-priority` | convert at normal instead of low priority |
 | `--kernel {accurate,hybrid,opencascade}` | geometry kernel (default `accurate`) |
-| `--lang {en,de,fr,es,it,pt,nl,pl,tr}` | language of the conversion messages (default `IFC_CONVERTER_LANG`, else English) |
+| `--lang {en,de,fr,es,it,pt,nl,pl,tr,zh-TW}` | language of the conversion messages (default `IFC_CONVERTER_LANG`, else English) |
 
 With the environment variable `IFC_CONVERTER_PROGRESS=lines` the progress also reaches programs that run `ifc-convert` with redirected output (the [Rhino plugin](https://github.com/Sh4wN98/Rhino-IFC-Plugin)): one line per change on stdout, `@status <text>`, `@percent <n>` and `@phase <phase> <text>`.
 

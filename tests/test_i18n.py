@@ -54,13 +54,13 @@ def test_every_language_has_a_module_and_english_has_none():
         if code == "en":
             assert not (SOURCES / "languages" / "en.py").exists()
         else:
-            assert (SOURCES / "languages" / f"{code}.py").is_file()
+            assert (SOURCES / "languages" / f"{code.lower().replace('-', '_')}.py").is_file()
 
 
 @pytest.mark.parametrize("code", [code for code in i18n.LANGUAGES if code != "en"])
 def test_translations_are_complete_and_keep_the_placeholders(code):
     keys = tr_keys()
-    texts = __import__(f"ifc_converter.languages.{code}", fromlist=["TEXTS"]).TEXTS
+    texts = __import__(f"ifc_converter.languages.{code.lower().replace('-', '_')}", fromlist=["TEXTS"]).TEXTS
     missing = sorted(key for key in keys if key not in texts)
     assert not missing, f"{code}: {len(missing)} texts without translation, e.g. {missing[:5]}"
     unused = sorted(key for key in texts if key not in keys)
@@ -89,3 +89,17 @@ def test_memory_sizes_use_the_decimal_mark_of_the_language(english):
     i18n.set_language("de")
     assert (converter._gb(int(1.5 * gib)), process._gb(int(1.5 * gib))) == ("1,5", "1,5")
     assert "1,5" in converter.memory_warning.__doc__ or True  # the warning texts go through _gb
+
+
+def test_traditional_chinese_locale(english):
+    for code in ("zh-TW", "zh_tw", "zh_TW.UTF-8", "zh-Hant", "zh-Hant-TW"):
+        assert i18n.normalize(code) == "zh-TW"
+    assert i18n.normalize("zh-CN") == "en"
+    assert i18n.set_language("zh-TW") == "zh-TW"
+    assert os.environ[i18n.ENV] == "zh-TW"
+    assert i18n.language_from_environment() == "zh-TW"
+    assert i18n.tr("Convert") == "轉換"
+    assert i18n.tr("{count} files", count=3) == "3 個檔案"
+    assert i18n.decimal_text(1.5) == "1.5"
+    from ifc_converter.gui import decimal_mark
+    assert decimal_mark() == "."
