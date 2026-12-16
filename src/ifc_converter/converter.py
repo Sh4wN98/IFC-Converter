@@ -1284,7 +1284,7 @@ def _parts_produced(product: ifcopenshell.entity_instance, produced: set[int]) -
     stack, seen = [product], {product.id()}
     while stack:
         for relation in getattr(stack.pop(), "IsDecomposedBy", None) or ():
-            for part in relation.RelatedObjects:
+            for part in relation.RelatedObjects or ():
                 if part.id() in produced:
                     return True
                 if part.id() not in seen:
@@ -1322,7 +1322,8 @@ def deep_products(products: list) -> list[tuple[ifcopenshell.entity_instance, in
     for product in products:
         depth = _product_depth(product, depths)
         for relation in getattr(product, "HasOpenings", None) or ():
-            depth = max(depth, _product_depth(relation.RelatedOpeningElement, depths))
+            if relation.RelatedOpeningElement is not None:  # required, but left empty ($) by some exporters
+                depth = max(depth, _product_depth(relation.RelatedOpeningElement, depths))
         if depth > DEEP_NESTING:
             deep.append((product, depth))
     return deep

@@ -678,8 +678,8 @@ def external_marks(model: ifcopenshell.file) -> dict[int, bool]:
                 continue
             for owner in model.get_inverse(pset):
                 if owner.is_a("IfcRelDefinesByProperties"):
-                    own.update((product.id(), external) for product in owner.RelatedObjects)
+                    own.update((product.id(), external) for product in owner.RelatedObjects or ())
                 elif owner.is_a("IfcTypeObject"):
                     for rel in getattr(owner, "ObjectTypeOf", None) or getattr(owner, "Types", None) or ():
-                        typed.update((product.id(), external) for product in rel.RelatedObjects)
+                        typed.update((product.id(), external) for product in rel.RelatedObjects or ())
     return {**typed, **own}
